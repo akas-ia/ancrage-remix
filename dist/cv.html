@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Crée, corrige et adapte ton CV avec l’IA, puis relis et exporte le résultat.">
+  <meta name="theme-color" content="#182a4e">
+  <title>Ancrage · Atelier CV</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cv.css">
+  <script defer src="core.js"></script>
+  <script defer src="cv-core.js"></script>
+  <script defer src="cv.js"></script>
+</head>
+<body class="cv-page">
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" aria-label="Ancrage, accueil">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Ancrage<span class="brand-period">.</span></span>
+      </a>
+      <nav class="site-links" aria-label="Navigation principale">
+        <a href="./">Profil</a>
+        <a href="cv.html" aria-current="page">Atelier CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <div>
+        <h1>Atelier CV<span>.</span></h1>
+        <p>Crée un CV à partir de ton profil ou adapte celui que tu as déjà.</p>
+      </div>
+    </header>
+
+    <noscript><p class="notice">Active JavaScript pour utiliser l’atelier CV.</p></noscript>
+    <div class="workspace cv-workspace">
+      <section class="panel cv-source-panel" aria-labelledby="cv-source-title">
+        <header class="panel-head">
+          <div class="panel-title">
+            <h2 id="cv-source-title">Document de départ</h2>
+          </div>
+          <a class="jump-link" href="#cv-result-panel">Voir la proposition</a>
+        </header>
+        <form id="cv-form" class="cv-form" novalidate>
+          <fieldset>
+            <legend>Que veux-tu faire ?</legend>
+            <div class="cv-modes">
+              <label><input type="radio" name="mode" value="generate" checked><span>Générer</span></label>
+              <label><input type="radio" name="mode" value="correct"><span>Corriger</span></label>
+              <label><input type="radio" name="mode" value="edit"><span>Modifier</span></label>
+              <label><input type="radio" name="mode" value="improve"><span>Améliorer</span></label>
+            </div>
+            <p class="cv-hint" id="cv-mode-hint"></p>
+          </fieldset>
+
+          <div class="field cv-source">
+            <div class="cv-field-head">
+              <label for="cv-source">CV ou notes de parcours</label>
+              <button id="cv-profile" class="text-button" type="button">Utiliser mon profil</button>
+            </div>
+            <textarea id="cv-source" name="source" rows="7" maxlength="12000" required aria-describedby="cv-source-hint" placeholder="Colle ton CV ou indique tes expériences, compétences et formations."></textarea>
+            <small id="cv-source-hint">Tu peux retirer les coordonnées personnelles avant le traitement.</small>
+          </div>
+
+          <div class="field">
+            <label id="cv-context-label" for="cv-context">Poste visé ou offre (facultatif)</label>
+            <textarea id="cv-context" name="context" rows="3" maxlength="4500" placeholder="Ex. DevOps Lead, environnement Kubernetes et GitOps."></textarea>
+          </div>
+
+          <div class="cv-form-actions">
+            <button type="submit" class="button button-primary" id="cv-prepare">Préparer la demande ChatGPT</button>
+            <button type="button" class="button button-outline" id="cv-manual" hidden>Utiliser ChatGPT</button>
+          </div>
+          <p id="cv-status" class="cv-status" role="status"></p>
+        </form>
+
+        <section id="cv-prompt-panel" class="cv-prompt" aria-labelledby="cv-prompt-title" hidden>
+          <h3 id="cv-prompt-title">Demande pour ChatGPT</h3>
+          <label class="sr-only" for="cv-prompt">Texte à copier dans ChatGPT</label>
+          <textarea id="cv-prompt" rows="5" readonly></textarea>
+          <div class="cv-action-row">
+            <button id="cv-copy" type="button" class="button button-outline">Copier la demande</button>
+            <a class="button button-outline cv-button-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Ouvrir ChatGPT</a>
+          </div>
+          <p class="cv-hint">Colle la demande dans ChatGPT, puis utilise « Modifier le CV » pour ajouter la réponse.</p>
+          <p id="cv-prompt-status" class="cv-status" role="status"></p>
+          <button id="cv-paste-result" type="button" class="text-button cv-result-link">Modifier le CV</button>
+        </section>
+      </section>
+
+      <section id="cv-result-panel" class="panel cv-result-panel" aria-labelledby="cv-result-title">
+        <header class="panel-head">
+          <h2 id="cv-result-title" tabindex="-1">Proposition</h2>
+          <div class="cv-views" role="group" aria-label="Affichage de la proposition">
+            <button type="button" class="cv-view" id="cv-view" aria-pressed="true" aria-controls="cv-paper">Aperçu</button>
+            <button type="button" class="cv-view" id="cv-edit" aria-pressed="false" aria-controls="cv-editor">Modifier le CV</button>
+          </div>
+        </header>
+        <div class="cv-canvas" tabindex="0" role="region" aria-label="Zone de lecture du CV">
+          <div class="cv-paper" id="cv-paper">
+            <div class="cv-empty" id="cv-empty">
+              <span class="cv-empty-mark" aria-hidden="true"></span>
+              <h3>Ton CV s’affichera ici</h3>
+              <p>Travaille à partir d’une proposition ou colle un texte à relire.</p>
+              <button id="cv-start-edit" type="button" class="button button-outline">Coller ou écrire le CV</button>
+            </div>
+            <article id="cv-document" class="cv-document" aria-label="Aperçu du document" hidden></article>
+          </div>
+          <div id="cv-editor" class="cv-paper cv-editor" hidden>
+            <label class="sr-only" for="cv-result">Texte final du CV</label>
+            <textarea id="cv-result" rows="14" maxlength="20000" placeholder="Colle la proposition ou écris ton CV ici."></textarea>
+          </div>
+        </div>
+        <div class="export-area">
+          <div class="export-actions">
+            <button id="cv-print" type="button" class="button button-primary" disabled>Imprimer / PDF</button>
+            <button id="cv-export" type="button" class="button button-outline" disabled>Télécharger le texte</button>
+            <button id="cv-reuse" type="button" class="text-button" disabled>Retravailler ce texte</button>
+          </div>
+          <p class="export-hint">Vérifie les dates, les compétences et les chiffres avant d’envoyer ton CV.</p>
+          <p id="cv-result-status" class="cv-status" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+</body>
+</html>

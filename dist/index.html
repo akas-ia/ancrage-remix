@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Crée un profil professionnel et exporte-le en page HTML autonome.">
+  <meta name="theme-color" content="#182a4e">
+  <title>Ancrage · Atelier de profil</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" aria-label="Ancrage, accueil">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Ancrage<span class="brand-period">.</span></span>
+      </a>
+      <nav class="site-links" aria-label="Navigation principale">
+        <a href="./" aria-current="page">Profil</a>
+        <a href="cv.html">Atelier CV</a>
+        <a class="site-help" href="#aide">Aide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <div>
+        <h1>Profil professionnel<span>.</span></h1>
+        <p>Crée ta page professionnelle et télécharge-la en HTML.</p>
+      </div>
+      <div class="intro-actions">
+        <button class="button button-outline" id="example" type="button">Essayer un exemple</button>
+        <button class="button button-outline" id="import" type="button">Importer un JSON</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <noscript><p class="notice">Active JavaScript pour utiliser l’éditeur et exporter ton profil.</p></noscript>
+    <p id="editor-feedback" class="notice" role="status"></p>
+
+    <div class="workspace">
+      <section class="panel editor-panel" aria-labelledby="editor-title">
+        <header class="panel-head">
+          <div class="panel-title">
+            <h2 id="editor-title">Éditeur</h2>
+            <p class="storage"><span class="status-dot" aria-hidden="true"></span><span id="storage">Brouillon local</span></p>
+          </div>
+          <a class="jump-link" href="#apercu">Voir l’aperçu</a>
+        </header>
+
+        <form id="form" novalidate>
+          <fieldset>
+            <legend>Identité</legend>
+            <div class="field-pair">
+              <div class="field">
+                <label for="profile-name">Nom complet <span class="required" aria-hidden="true">*</span></label>
+                <input id="profile-name" name="name" maxlength="80" autocomplete="name" placeholder="Camille Laurent" aria-describedby="name-error" required>
+                <span class="field-error" id="name-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="profile-location">Ville ou région</label>
+                <input id="profile-location" name="location" maxlength="80" placeholder="Paris, France">
+              </div>
+            </div>
+            <div class="field">
+              <label for="profile-headline">Titre professionnel</label>
+              <input id="profile-headline" name="headline" maxlength="130" autocomplete="organization-title" placeholder="Ingénieure plateforme">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Parcours</legend>
+            <div class="field">
+              <label for="profile-about">Présentation</label>
+              <textarea id="profile-about" name="about" rows="3" maxlength="1200" placeholder="Décris ton métier et les sujets sur lesquels tu travailles."></textarea>
+            </div>
+            <div class="field">
+              <label for="profile-experience">Expérience</label>
+              <textarea id="profile-experience" name="experience" rows="3" maxlength="1600" placeholder="Un poste, un projet ou une réalisation que tu veux partager."></textarea>
+            </div>
+            <div class="field">
+              <label for="profile-skills">Compétences</label>
+              <input id="profile-skills" name="skills" maxlength="240" placeholder="Kubernetes, CI/CD, observabilité" aria-describedby="skills-hint">
+              <small id="skills-hint">Sépare les compétences par une virgule.</small>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Liens et contact</legend>
+            <div class="field-pair">
+              <div class="field">
+                <label for="profile-website">Site ou portfolio</label>
+                <input id="profile-website" name="website" type="text" inputmode="url" maxlength="240" autocomplete="url" placeholder="mon-domaine.fr" spellcheck="false" aria-describedby="website-error">
+                <span class="field-error" id="website-error" hidden></span>
+              </div>
+              <div class="field">
+                <label for="profile-email">E-mail public</label>
+                <input id="profile-email" name="email" type="email" maxlength="130" autocomplete="off" placeholder="contact@mon-domaine.fr" aria-describedby="email-error">
+                <span class="field-error" id="email-error" hidden></span>
+              </div>
+            </div>
+            <small>Si tu renseignes un e-mail, il figurera dans les deux exports.</small>
+          </fieldset>
+
+          <div class="editor-footer">
+            <button id="clear" class="text-button" type="button" disabled>Effacer le brouillon</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="apercu" class="panel preview-panel" aria-labelledby="preview-title">
+        <header class="panel-head">
+          <div class="panel-title">
+            <h2 id="preview-title">Aperçu</h2>
+            <span class="panel-note">Rendu HTML</span>
+          </div>
+          <a class="jump-link" href="#editor-title">Modifier</a>
+        </header>
+
+        <div class="preview-canvas" tabindex="0" role="region" aria-label="Aperçu défilant du profil">
+          <div id="preview"></div>
+        </div>
+
+        <div class="export-area">
+          <div class="export-actions">
+            <button id="html" class="button button-primary" type="button">Télécharger le HTML</button>
+            <button id="json" class="button button-outline" type="button">Exporter le JSON</button>
+          </div>
+          <p id="export-feedback" role="status"></p>
+          <p class="export-hint">Le HTML s’ouvre seul. Le JSON te permet de reprendre l’édition.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="help" id="aide" aria-label="Aide">
+      <details>
+        <summary>Comment utiliser mes fichiers ?</summary>
+        <p>Ouvre le HTML dans ton navigateur, ou héberge-le sur ton domaine pour partager ton profil. Conserve le JSON pour le réimporter dans l’éditeur, même sur un autre appareil. Ton brouillon est enregistré dans ce navigateur.</p>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="button button-outline" value="cancel" autofocus>Annuler</button>
+        <button id="confirm-action" class="button button-primary" value="confirm">Continuer</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
